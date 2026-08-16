@@ -1,7 +1,7 @@
 # AgentDesk Core
 
-[![npm version](https://img.shields.io/npm/v/%40agentdesk%2Fcore?logo=npm)](https://www.npmjs.com/package/@agentdesk/core)
-[![npm downloads](https://img.shields.io/npm/dm/%40agentdesk%2Fcore?logo=npm)](https://www.npmjs.com/package/@agentdesk/core)
+[![npm version](https://img.shields.io/npm/v/agentdesk-kit?logo=npm)](https://www.npmjs.com/package/agentdesk-kit)
+[![npm downloads](https://img.shields.io/npm/dm/agentdesk-kit?logo=npm)](https://www.npmjs.com/package/agentdesk-kit)
 [![checks](https://github.com/Leoncl2025/AgentDesk/actions/workflows/checks.yml/badge.svg)](https://github.com/Leoncl2025/AgentDesk/actions/workflows/checks.yml)
 [![license](https://img.shields.io/github/license/Leoncl2025/AgentDesk)](LICENSE)
 
@@ -75,7 +75,7 @@ in a separate visual client.
 Bootstrap the current repository without installing AgentDesk globally:
 
 ```bash
-npx --yes --package @agentdesk/core@latest agentdesk init --root .
+npx --yes --package agentdesk-kit@latest agentdesk init --root .
 ```
 
 `npx` downloads the CLI into the npm cache, runs it once, and creates the
@@ -86,8 +86,8 @@ compatible coding agents how to read and write the AgentDesk file format.
 You can give a terminal-enabled coding agent this prompt:
 
 ```text
-Bootstrap this repository as an AgentDesk workspace using @agentdesk/core from
-npm. Run `npx --yes --package @agentdesk/core@latest agentdesk init --root .`,
+Bootstrap this repository as an AgentDesk workspace using agentdesk-kit from
+npm. Run `npx --yes --package agentdesk-kit@latest agentdesk init --root .`,
 then read .github/copilot-instructions.md, create the requested task with the
 AgentDesk CLI, and run `npx agentdesk validate --root .`.
 ```
@@ -100,7 +100,7 @@ For reproducible automation, replace `latest` with an exact version such as
 Global installation is optional:
 
 ```bash
-npm install --global @agentdesk/core
+npm install --global agentdesk-kit
 ```
 
 ## Quick Start
@@ -148,7 +148,7 @@ import {
   patchTask,
   renderAllSchemas,
   writeIndex,
-} from "@agentdesk/core";
+} from "agentdesk-kit";
 ```
 
 Consumers should import from the package root. Imports from `dist/*` or source
@@ -164,7 +164,7 @@ The published package includes:
 - The `renderAllSchemas()` API for schemas generated from Zod
 
 Static schemas are available through package subpaths such as
-`@agentdesk/core/schema/task.schema.json`. Breaking changes to the protocol,
+`agentdesk-kit/schema/task.schema.json`. Breaking changes to the protocol,
 templates, or schemas require a major version update.
 
 ## Development
@@ -188,7 +188,7 @@ npm run check
 
 [Release Please](https://github.com/googleapis/release-please) maintains the
 version, changelog, tag, and GitHub Release. Merging its release pull request
-publishes `@agentdesk/core` to npm through short-lived OIDC credentials; no npm
+publishes `agentdesk-kit` to npm through short-lived OIDC credentials; no npm
 token is stored in GitHub.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for changes

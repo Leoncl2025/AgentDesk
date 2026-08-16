@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest npm release of `@agentdesk/core`.
+Security fixes are provided for the latest npm release of `agentdesk-kit`.
 
 ## Reporting a vulnerability
 

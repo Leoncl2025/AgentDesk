@@ -1,5 +1,5 @@
 {
-  "name": "@agentdesk/core",
+  "name": "agentdesk-kit",
   "version": "0.1.0",
   "description": "Shared workspace protocol and CLI for developers and AI coding agents",
   "keywords": [
