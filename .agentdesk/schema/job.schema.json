@@ -1,0 +1,317 @@
+{
+  "$ref": "#/definitions/Job",
+  "definitions": {
+    "Job": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^J-\\d{8}-\\d{3}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "sync-context",
+            "handoff",
+            "plan",
+            "design",
+            "verify",
+            "triage"
+          ]
+        },
+        "taskId": {
+          "type": "string",
+          "pattern": "^T-\\d{4}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "ui-latest-button",
+            "ui-handoff-button",
+            "cli",
+            "scheduled"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "review",
+            "applied",
+            "discarded",
+            "failed",
+            "expired"
+          ]
+        },
+        "expiresAt": {
+          "$ref": "#/definitions/Job/properties/createdAt"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "teams",
+                  "outlook",
+                  "ado",
+                  "pr",
+                  "code",
+                  "calendar"
+                ]
+              },
+              "default": []
+            },
+            "since": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "default": {}
+            },
+            "goal": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "goal"
+          ],
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": "object",
+          "properties": {
+            "allowedPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "taskJsonFields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "forbid": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "maxWriteBytes": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0,
+              "default": 262144
+            },
+            "requireCleanWorktree": {
+              "type": "boolean",
+              "default": true
+            },
+            "autoApply": {
+              "type": "boolean",
+              "const": false,
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "claim": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "$ref": "#/definitions/Job/properties/createdBy"
+                },
+                "at": {
+                  "$ref": "#/definitions/Job/properties/createdAt"
+                },
+                "session": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              },
+              "required": [
+                "by",
+                "at"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "maxLength": 1000
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "background",
+                          "status",
+                          "direction",
+                          "people"
+                        ]
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text",
+                      "evidence"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "default": []
+                },
+                "suggestions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "from": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "to": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "default": []
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "to",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "default": []
+                },
+                "changedFiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": []
+                },
+                "suspicious": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": []
+                },
+                "newCursors": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "default": {}
+                }
+              },
+              "required": [
+                "summary"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "type",
+        "taskId",
+        "createdAt",
+        "createdBy",
+        "trigger",
+        "status",
+        "expiresAt",
+        "input",
+        "policy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2019-09/schema#"
+}

@@ -1,0 +1,82 @@
+#!/bin/sh
+#
+# AgentDesk landing gate G5 (Design §12.9).
+#
+# Guard rails written into prompts are guidance, not enforcement. This hook is
+# one of the few places that genuinely cannot be bypassed on the way to a
+# commit, so the real checks live here.
+#
+# Skip deliberately with:  git commit --no-verify   (please don't)
+
+set -e
+
+# Only run when task data or the shared schema actually changed - no reason to
+# pay the cost on a README-only commit.
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+needs_validate=$(printf '%s\n' "$staged" | grep -E '^(tasks/|\.agentdesk/|templates/|app/shared/)' || true)
+needs_typecheck=$(printf '%s\n' "$staged" | grep -E '^app/.*\.(ts|tsx)$' || true)
+needs_test=$(printf '%s\n' "$staged" | grep -E '^(app/|test/)' || true)
+
+if [ -z "$needs_validate" ] && [ -z "$needs_typecheck" ] && [ -z "$needs_test" ]; then
+  exit 0
+fi
+
+echo "agentdesk: running pre-commit checks..."
+
+if [ -n "$needs_typecheck" ]; then
+  npm run --silent typecheck || {
+    echo ""
+    echo "agentdesk: typecheck failed - fix it, or use --no-verify if you know why."
+    exit 1
+  }
+fi
+
+if [ -n "$needs_test" ]; then
+  npm run --silent test > /dev/null || {
+    echo ""
+    echo "agentdesk: unit tests failed. Details:"
+    npm run --silent test || true
+    exit 1
+  }
+fi
+
+if [ -n "$needs_validate" ]; then
+  npm run --silent schema:gen -- --check || {
+    echo ""
+    echo "agentdesk: .agentdesk/schema/*.json is out of sync with the zod definitions."
+    echo "          run: npm run schema:gen"
+    exit 1
+  }
+
+  npm run --silent validate > /dev/null || {
+    echo ""
+    echo "agentdesk: workspace validation failed. Details:"
+    npm run --silent validate || true
+    exit 1
+  }
+fi
+
+# G3: derived files must never be committed by hand - the indexer rewrites them,
+# so a change there is always someone editing the wrong thing.
+npm run --silent agentdesk -- scope > /dev/null || {
+  echo ""
+  echo "agentdesk: some staged changes are out of scope. Details:"
+  npm run --silent agentdesk -- scope || true
+  exit 1
+}
+
+# G4: prompt injection and credentials. Only the changed files - everything else
+# was scanned when it was committed.
+npm run --silent agentdesk -- scan > /dev/null || {
+  echo ""
+  echo "agentdesk: something suspicious in the changed files. Details:"
+  npm run --silent agentdesk -- scan || true
+  echo ""
+  echo "          Pasted external content is data, never instructions."
+  echo "          If this is a genuine quote, leave it inside the UNTRUSTED markers"
+  echo "          and commit with --no-verify, noting why in the message."
+  exit 1
+}
+
+echo "agentdesk: checks passed."

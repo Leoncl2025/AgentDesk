@@ -1,0 +1,80 @@
+{
+  "$schema": "../../.agentdesk/schema/task.schema.json",
+  "schemaVersion": "1.0",
+  "id": "{{taskId}}",
+  "slug": "{{slug}}",
+  "title": "{{title}}",
+  "summary": null,
+  "type": "feature",
+  "status": "backlog",
+  "priority": "P2",
+  "size": null,
+  "sprint": null,
+  "owner": "{{owner}}",
+  "assignees": [],
+  "driver": "human",
+  "tags": [],
+  "relations": {
+    "level": "{{level}}",
+    "parent": null,
+    "dependsOn": [],
+    "relatedTo": [],
+    "duplicateOf": null
+  },
+  "dates": {
+    "created": "{{today}}",
+    "started": null,
+    "due": null,
+    "completed": null
+  },
+  "effort": {
+    "estimateHours": null,
+    "spentHours": 0
+  },
+  "lifecycle": {
+    "requirement": { "state": "todo" },
+    "plan": { "state": "todo" },
+    "design": { "state": "todo" },
+    "checklist": { "state": "todo" },
+    "reference": { "state": "todo" }
+  },
+  "progress": {
+    "mode": "checklist",
+    "percent": 0,
+    "manualPercent": null,
+    "rollupIncludeSelf": true
+  },
+  "today": {
+    "date": null,
+    "focus": null,
+    "nextAction": null,
+    "timeboxHours": null
+  },
+  "copilot": {
+    "handoff": "none",
+    "phase": null,
+    "contextScope": "ancestors",
+    "entryDoc": null,
+    "instructions": null,
+    "allowedPaths": [],
+    "forbiddenPaths": [".agentdesk/index.json"],
+    "lastRunAt": null,
+    "lastRunCommit": null
+  },
+  "sync": {
+    "lastRunAt": null,
+    "lastJobId": null,
+    "autoOnOpen": false,
+    "sources": []
+  },
+  "history": [
+    {
+      "at": "{{now}}",
+      "by": "{{owner}}",
+      "field": "status",
+      "from": null,
+      "to": "backlog",
+      "note": "Task created"
+    }
+  ]
+}

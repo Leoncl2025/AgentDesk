@@ -1,0 +1,19 @@
+# Text files are normalised to LF in the repository.
+# Without this, Windows checkouts get CRLF and every rewrite of a task.json
+# shows up as a whole-file diff, which breaks the "one status change <= 5 lines" rule.
+* text=auto eol=lf
+
+# Keep template placeholders byte-identical
+templates/** text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.vsix binary

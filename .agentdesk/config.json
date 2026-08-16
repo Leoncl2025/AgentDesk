@@ -1,0 +1,102 @@
+{
+  "$schema": "./schema/config.schema.json",
+  "schemaVersion": "1.0",
+  "workspace": "AgentDesk",
+  "taskIdPrefix": "T-",
+  "taskIdWidth": 4,
+  "levels": [
+    { "id": "epic", "rank": 0, "title": "Epic", "color": "#7c3aed" },
+    { "id": "feature", "rank": 1, "title": "Feature", "color": "#2563eb" },
+    { "id": "story", "rank": 2, "title": "Story", "color": "#0891b2" },
+    { "id": "task", "rank": 3, "title": "Task", "color": "#059669" },
+    { "id": "subtask", "rank": 4, "title": "Subtask", "color": "#65a30d" }
+  ],
+  "hierarchy": {
+    "maxDepth": 5,
+    "strictLevelStep": false,
+    "boardLevels": ["story", "task"],
+    "rollup": {
+      "includeSelf": true,
+      "sizeWeight": { "XS": 1, "S": 2, "M": 3, "L": 5, "XL": 8 }
+    }
+  },
+  "dependency": {
+    "defaultType": "finish-to-start",
+    "defaultHard": true,
+    "autoBlockSuggestion": true,
+    "warnOnRelativeDep": true
+  },
+  "columns": [
+    { "id": "backlog", "title": "Backlog", "statuses": ["backlog"] },
+    { "id": "shaping", "title": "Shaping", "statuses": ["analyzing", "designing"], "wip": 3 },
+    { "id": "ready", "title": "Ready", "statuses": ["ready"] },
+    { "id": "doing", "title": "In Progress", "statuses": ["in-progress", "blocked"], "wip": 2 },
+    { "id": "review", "title": "In Review", "statuses": ["in-review"] },
+    { "id": "done", "title": "Done", "statuses": ["done", "dropped"], "collapsed": true }
+  ],
+  "sprints": [
+    {
+      "id": "2026-S15",
+      "title": "Sprint 15",
+      "start": "2026-07-20",
+      "end": "2026-08-02",
+      "current": true
+    },
+    {
+      "id": "2026-S16",
+      "title": "Sprint 16",
+      "start": "2026-08-03",
+      "end": "2026-08-16",
+      "current": false
+    }
+  ],
+  "members": [
+    { "id": "lianc", "name": "lianc", "kind": "human" },
+    { "id": "copilot", "name": "GitHub Copilot", "kind": "agent" }
+  ],
+  "tags": ["ui", "board", "schema", "infra", "docs", "bridge", "sync"],
+  "git": {
+    "branchPattern": "task/{id}-{slug}",
+    "commitPattern": "{id}({scope}): {subject}"
+  },
+  "bridge": {
+    "host": "127.0.0.1",
+    "port": 4711,
+    "requireOrigin": true,
+    "mcp": {
+      "enabled": false,
+      "readOnly": true,
+      "transport": "stdio",
+      "serverName": "agentdesk"
+    },
+    "vscodeExtension": {
+      "enabled": true,
+      "autoInject": false,
+      "uriScheme": "vscode://agentdesk.agentdesk"
+    },
+    "jobs": {
+      "dir": ".agentdesk/jobs",
+      "ttlMinutes": 60,
+      "maxConcurrent": 1,
+      "requireCleanWorktree": true,
+      "autoApply": false,
+      "retainDays": 90
+    },
+    "gates": {
+      "validate": true,
+      "scopeCheck": true,
+      "injectionScan": true,
+      "secretScan": true,
+      "preCommitHook": true
+    },
+    "sync": {
+      "defaultSources": ["teams", "outlook", "ado", "pr"],
+      "advanceCursorOnAcceptOnly": true
+    }
+  },
+  "paths": {
+    "tasks": "tasks",
+    "archive": "archive",
+    "templates": "templates/task"
+  }
+}

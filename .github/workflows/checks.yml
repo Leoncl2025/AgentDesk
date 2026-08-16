@@ -1,0 +1,57 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# G6 (Design §12.9). The pre-commit hook can be skipped with --no-verify, and
+# sometimes legitimately is. This is the run nobody can skip.
+#
+# NOTE: this needs GitHub Actions hosted runners to be enabled for the repo. On
+# some enterprise orgs they are off by default, and every run fails in ~2s with
+# "hosted runners are disabled" before a single step executes - a red tick that
+# means nothing, which is worse than no CI at all.
+#
+# Until that is sorted, `npm run ci` runs exactly these steps locally. Same
+# commands, same order, so there is no drift between the two.
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # scope and scan read the diff, so they need something to diff against
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # Kept as separate steps rather than `npm run ci` so a failure names the
+      # gate that failed instead of a single opaque red cross.
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: JSON Schema matches the zod definitions
+        run: npm run schema:gen -- --check
+
+      - name: Validate workspace
+        run: npm run validate
+
+      # G4. Runs over every task rather than just the diff - a rule added today
+      # should catch material that landed last month.
+      - name: Injection and credential scan
+        run: npm run agentdesk -- scan --all
+
+      - name: Build package
+        run: npm run build
+
+      - name: Inspect package contents
+        run: npm pack --dry-run --ignore-scripts

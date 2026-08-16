@@ -1,0 +1,1022 @@
+{
+  "$ref": "#/definitions/Task",
+  "definitions": {
+    "Task": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^T-\\d{4}$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "feature",
+            "bug",
+            "chore",
+            "spike",
+            "doc",
+            "ops"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "backlog",
+            "analyzing",
+            "designing",
+            "ready",
+            "in-progress",
+            "in-review",
+            "blocked",
+            "done",
+            "dropped"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sprint": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "assignees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Task/properties/owner"
+          },
+          "default": []
+        },
+        "driver": {
+          "type": "string",
+          "enum": [
+            "human",
+            "copilot",
+            "pair"
+          ],
+          "default": "human"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "default": []
+        },
+        "relations": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "string",
+              "enum": [
+                "epic",
+                "feature",
+                "story",
+                "task",
+                "subtask"
+              ]
+            },
+            "parent": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/id"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "dependsOn": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/Task/properties/id"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "finish-to-start",
+                      "start-to-start",
+                      "finish-to-finish",
+                      "start-to-finish"
+                    ],
+                    "default": "finish-to-start"
+                  },
+                  "hard": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "lag": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            },
+            "relatedTo": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Task/properties/id"
+              },
+              "default": []
+            },
+            "duplicateOf": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/id"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "level"
+          ],
+          "additionalProperties": false
+        },
+        "dates": {
+          "type": "object",
+          "properties": {
+            "created": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "started": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/dates/properties/created"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "due": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/dates/properties/created"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "completed": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/dates/properties/created"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "created"
+          ],
+          "additionalProperties": false
+        },
+        "effort": {
+          "type": "object",
+          "properties": {
+            "estimateHours": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "spentHours": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "estimateHours": null,
+            "spentHours": 0
+          }
+        },
+        "lifecycle": {
+          "type": "object",
+          "properties": {
+            "requirement": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "todo",
+                    "in-progress",
+                    "done",
+                    "ongoing",
+                    "skipped"
+                  ]
+                },
+                "updated": {
+                  "$ref": "#/definitions/Task/properties/dates/properties/created"
+                }
+              },
+              "required": [
+                "state"
+              ],
+              "additionalProperties": false
+            },
+            "plan": {
+              "$ref": "#/definitions/Task/properties/lifecycle/properties/requirement"
+            },
+            "design": {
+              "$ref": "#/definitions/Task/properties/lifecycle/properties/requirement"
+            },
+            "checklist": {
+              "$ref": "#/definitions/Task/properties/lifecycle/properties/requirement"
+            },
+            "reference": {
+              "$ref": "#/definitions/Task/properties/lifecycle/properties/requirement"
+            }
+          },
+          "required": [
+            "requirement",
+            "plan",
+            "design",
+            "checklist",
+            "reference"
+          ],
+          "additionalProperties": false
+        },
+        "progress": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "checklist",
+                "rollup",
+                "manual"
+              ],
+              "default": "checklist"
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 0
+            },
+            "manualPercent": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "rollupIncludeSelf": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "today": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/dates/properties/created"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "focus": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "nextAction": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "timeboxHours": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": true,
+                  "minimum": 0,
+                  "maximum": 24
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "additionalProperties": false
+        },
+        "copilot": {
+          "type": "object",
+          "properties": {
+            "handoff": {
+              "type": "string",
+              "enum": [
+                "none",
+                "ready",
+                "running",
+                "needs-human",
+                "done"
+              ],
+              "default": "none"
+            },
+            "phase": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "analyze",
+                    "plan",
+                    "design",
+                    "implement",
+                    "verify"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "contextScope": {
+              "type": "string",
+              "enum": [
+                "self",
+                "ancestors",
+                "ancestors+deps"
+              ],
+              "default": "ancestors"
+            },
+            "entryDoc": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "instructions": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "allowedPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "forbiddenPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": []
+            },
+            "lastRunAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "lastRunCommit": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "additionalProperties": false
+        },
+        "sync": {
+          "type": "object",
+          "properties": {
+            "lastRunAt": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/Task/properties/copilot/properties/lastRunAt/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "lastJobId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^J-\\d{8}-\\d{3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "autoOnOpen": {
+              "type": "boolean",
+              "default": false
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^S-\\d{3}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "teams",
+                      "outlook",
+                      "ado",
+                      "pr",
+                      "code",
+                      "calendar"
+                    ]
+                  },
+                  "ref": {
+                    "type": "string",
+                    "pattern": "^L-\\d{3}$"
+                  },
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "kind",
+                  "ref"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            }
+          },
+          "additionalProperties": false
+        },
+        "derived": {
+          "type": "object",
+          "properties": {
+            "checklist": {
+              "type": "object",
+              "properties": {
+                "passed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "passed",
+                "total"
+              ],
+              "additionalProperties": false,
+              "default": {
+                "passed": 0,
+                "total": 0
+              }
+            },
+            "designs": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "active": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "byState": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "required": [
+                "count",
+                "active",
+                "byState"
+              ],
+              "additionalProperties": false
+            },
+            "refFileCount": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "linkCount": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "milestoneNext": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "default": null
+            },
+            "relations": {
+              "type": "object",
+              "properties": {
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Task/properties/id"
+                  },
+                  "default": []
+                },
+                "childCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0
+                },
+                "descendantCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0
+                },
+                "depth": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "default": 0
+                },
+                "ancestors": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Task/properties/id"
+                  },
+                  "default": []
+                },
+                "rootId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Task/properties/id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "isLeaf": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Task/properties/id"
+                  },
+                  "default": []
+                },
+                "blockedBy": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Task/properties/id"
+                  },
+                  "default": []
+                },
+                "readyToStart": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "earliestStart": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Task/properties/dates/properties/created"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "rolledDue": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Task/properties/dates/properties/created"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "rollupPercent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "default": 0
+                },
+                "onCriticalPath": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "sync": {
+              "type": "object",
+              "properties": {
+                "hasNewContext": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "lastSyncAt": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Task/properties/copilot/properties/lastRunAt/anyOf/0"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "pendingJobId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/Task/properties/sync/properties/lastJobId/anyOf/0"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "gateBlocked": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "mentions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Task/properties/id"
+              },
+              "default": []
+            },
+            "suggestions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "from": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "to": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "default": []
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "field",
+                  "to",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            },
+            "healthy": {
+              "type": "boolean",
+              "default": true
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "ORPHAN_PARENT",
+                      "DANGLING_DEP",
+                      "SELF_REFERENCE",
+                      "CYCLE_HIERARCHY",
+                      "CYCLE_DEPENDENCY",
+                      "LEVEL_INVERSION",
+                      "PARENT_DONE_EARLY",
+                      "DEPTH_EXCEEDED",
+                      "DEP_ON_RELATIVE",
+                      "DEP_VIOLATION",
+                      "ROLLUP_MISMATCH",
+                      "SCHEDULE_CONFLICT",
+                      "SCHEMA_INVALID",
+                      "DIR_NAME_MISMATCH",
+                      "DUPLICATE_ID",
+                      "MISSING_DOC",
+                      "FRONTMATTER_INVALID",
+                      "DUPLICATE_CHECKLIST_ID",
+                      "DANGLING_CHECKLIST_REF",
+                      "DANGLING_MENTION"
+                    ]
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "error",
+                      "warn",
+                      "info"
+                    ]
+                  },
+                  "taskId": {
+                    "$ref": "#/definitions/Task/properties/id"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "related": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "severity",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "default": []
+            }
+          },
+          "additionalProperties": false
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "$ref": "#/definitions/Task/properties/copilot/properties/lastRunAt/anyOf/0"
+              },
+              "by": {
+                "$ref": "#/definitions/Task/properties/owner"
+              },
+              "field": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "note": {
+                "$ref": "#/definitions/Task/properties/relations/properties/dependsOn/items/properties/note"
+              }
+            },
+            "required": [
+              "at",
+              "by",
+              "field",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "slug",
+        "title",
+        "type",
+        "status",
+        "priority",
+        "owner",
+        "relations",
+        "dates",
+        "lifecycle",
+        "progress"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2019-09/schema#"
+}
