@@ -1,8 +1,29 @@
 {
   "name": "@agentdesk/core",
   "version": "0.1.0",
-  "description": "Versioned workspace protocol, schemas, validation, writers, indexer, and headless CLI for AgentDesk",
+  "description": "Shared workspace protocol and CLI for developers and AI coding agents",
+  "keywords": [
+    "ai-agents",
+    "coding-agents",
+    "developer-tools",
+    "github-copilot",
+    "project-management",
+    "task-management",
+    "cli",
+    "typescript"
+  ],
+  "homepage": "https://github.com/Leoncl2025/AgentDesk#readme",
+  "bugs": {
+    "url": "https://github.com/Leoncl2025/AgentDesk/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Leoncl2025/AgentDesk.git"
+  },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=20"

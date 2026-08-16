@@ -1,3 +1,10 @@
+# AgentDesk Core
+
+[![npm version](https://img.shields.io/npm/v/%40agentdesk%2Fcore?logo=npm)](https://www.npmjs.com/package/@agentdesk/core)
+[![npm downloads](https://img.shields.io/npm/dm/%40agentdesk%2Fcore?logo=npm)](https://www.npmjs.com/package/@agentdesk/core)
+[![checks](https://github.com/Leoncl2025/AgentDesk/actions/workflows/checks.yml/badge.svg)](https://github.com/Leoncl2025/AgentDesk/actions/workflows/checks.yml)
+[![license](https://img.shields.io/github/license/Leoncl2025/AgentDesk)](LICENSE)
+
 ```
 +---------------------------------------------------------+
 |                             _   _____            _      |
@@ -11,8 +18,6 @@
 |  where engineers and agents work in a shared workspace  |
 +---------------------------------------------------------+
 ```
-
-# AgentDesk Core
 
 AgentDesk is a shared project notebook co-authored by developers and coding
 agents. Its pages are ordinary Markdown and JSON files committed to Git, so
@@ -178,6 +183,44 @@ Run the complete validation pipeline with:
 ```bash
 npm run check
 ```
+
+## Releases
+
+[Release Please](https://github.com/googleapis/release-please) maintains the
+version, changelog, tag, and GitHub Release. Merging its release pull request
+publishes `@agentdesk/core` to npm through short-lived OIDC credentials; no npm
+token is stored in GitHub.
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) for changes
+that should ship:
+
+- `fix:` creates a patch release.
+- `feat:` creates a minor release.
+- `feat!:` or a `BREAKING CHANGE:` footer creates a major release.
+- `docs:`, `test:`, and `chore:` do not trigger a release by themselves.
+
+### One-time maintainer setup
+
+1. Commit the automation setup with a non-releasing message such as
+  `chore: configure releases`, merge it to `main`, and wait for checks to pass.
+2. If the package has never been published, bootstrap `0.1.0` once from a clean
+  checkout of `main`:
+
+  ```bash
+  npm login --auth-type=web
+  npm publish --access public
+  ```
+
+3. Create the matching GitHub Release and tag `v0.1.0` at the published commit.
+4. In the npm package settings, add a GitHub Actions trusted publisher with
+  user `Leoncl2025`, repository `AgentDesk`, workflow `release.yml`, no
+  environment, and the `npm publish` action enabled.
+5. In GitHub **Settings > Actions > General**, allow GitHub Actions to create
+  pull requests.
+
+After one successful OIDC release, set npm publishing access to require 2FA and
+disallow tokens, then revoke any obsolete automation token. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow.
 
 ## Repository Layout
 
